@@ -186,7 +186,7 @@
       same "printed page" as the copyright notice for easier
       identification within third-party archives.
 
-   Copyright [yyyy] [name of copyright owner]
+   Copyright 2025-2026 ETM2097 <etalmir@upv.edu.es>
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -199,3 +199,37 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+================================================================================
+COMPONENT LICENSES
+================================================================================
+
+This repository is a ROS 2 workspace made up of several packages. The Apache
+License 2.0 above applies to the repository as a whole, but individual packages
+carry their own licenses and copyright notices as listed below.
+
+  swerve_gazebo                 Apache-2.0
+                                Copyright 2025-2026 ETM2097 <etalmir@upv.edu.es>
+                                See swerve_gazebo/LICENSE
+
+  feetech_hardware              Apache-2.0
+                                Copyright 2025-2026 ETM2097 <etalmir@upv.edu.es>
+                                See feetech_hardware/LICENSE
+
+  hoverboard_hardware           Apache-2.0
+                                Copyright 2025-2026 ETM2097 <etalmir@upv.edu.es>
+                                See hoverboard_hardware/LICENSE
+
+  mobile_description            BSD-3-Clause
+                                Copyright (c) 2026 rubend <rdargurr@upv.edu.es>
+                                See mobile_description/LICENSE
+
+  ffw_swerve_drive_controller   Apache-2.0
+                                Copyright 2025 ROBOTIS Co., Ltd.
+                                Original author: Geonhee Lee <lgh@robotis.com>
+                                Third-party component; see
+                                ffw_swerve_drive_controller/LICENSE and
+                                ffw_swerve_drive_controller/NOTICE
+
+Each package directory contains the full text of its applicable license. In case
+of conflict, the license file inside a package governs that package.
