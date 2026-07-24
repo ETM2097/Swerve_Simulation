@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:property name="M_PI" value="3.1415926535897931" />
+
+    <xacro:macro name="depth_camera" params="
+        prefix:=''
+        parent:='base_link'
+        frame_id:='camera_link'
+        xyz_offset:='0.36 0.0 0.0'
+        rpy_offset:='0 0 0'
+        mass:=0.072
+        width:=0.090
+        height:=0.025
+        depth:=0.025
+        update_rate:='15'
+        topic_name:='camera'
+        image_width:='640'
+        image_height:='480'
+        hfov:='1.5184'
+        clip_near:='0.1'
+        clip_far:='10.0'
+        always_on:=true
+        visualize:=false">
+
+        <xacro:property name="ixx" value="${(mass/12.0) * (height*height + depth*depth)}" />
+        <xacro:property name="iyy" value="${(mass/12.0) * (width*width + height*height)}" />
+        <xacro:property name="izz" value="${(mass/12.0) * (width*width + depth*depth)}" />
+
+        <!-- Camera body link -->
+        <link name="${prefix}${frame_id}">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="${depth} ${width} ${height}"/>
+                </geometry>
+                <material name="camera_silver">
+                    <color rgba="0.75 0.75 0.75 1"/>
+                </material>
+            </visual>
+
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="${depth} ${width} ${height}"/>
+                </geometry>
+            </collision>
+
+            <inertial>
+                <mass value="${mass}" />
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <inertia
+                    ixx="${ixx}" ixy="0.0" ixz="0.0"
+                    iyy="${iyy}" iyz="0.0"
+                    izz="${izz}" />
+            </inertial>
+        </link>
+
+        <!-- Mount to parent -->
+        <joint name="${prefix}${frame_id}_joint" type="fixed">
+            <parent link="${prefix}${parent}"/>
+            <child link="${prefix}${frame_id}" />
+            <origin xyz="${xyz_offset}" rpy="${rpy_offset}"/>
+        </joint>
+
+        <!-- Optical frame (Z forward, X right, Y down) -->
+        <link name="${prefix}camera_optical_frame"/>
+
+        <joint name="${prefix}camera_optical_joint" type="fixed">
+            <parent link="${prefix}${frame_id}"/>
+            <child link="${prefix}camera_optical_frame"/>
+            <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+        </joint>
+
+        <!-- Gazebo RGBD camera sensor -->
+        <gazebo reference="${prefix}${frame_id}">
+            <material>
+                <ambient>0.75 0.75 0.75 1</ambient>
+                <diffuse>0.75 0.75 0.75 1</diffuse>
+                <specular>0.3 0.3 0.3 1</specular>
+            </material>
+            <sensor name="${prefix}rgbd_camera" type="rgbd_camera">
+                <camera>
+                    <horizontal_fov>${hfov}</horizontal_fov>
+                    <image>
+                        <width>${image_width}</width>
+                        <height>${image_height}</height>
+                        <format>R8G8B8</format>
+                    </image>
+                    <clip>
+                        <near>${clip_near}</near>
+                        <far>${clip_far}</far>
+                    </clip>
+                    <depth_camera>
+                        <clip>
+                            <near>${clip_near}</near>
+                            <far>${clip_far}</far>
+                        </clip>
+                    </depth_camera>
+                </camera>
+                <always_on>${always_on}</always_on>
+                <update_rate>${update_rate}</update_rate>
+                <visualize>${visualize}</visualize>
+                <topic>${topic_name}</topic>
+                <gz_frame_id>${prefix}camera_optical_frame</gz_frame_id>
+            </sensor>
+        </gazebo>
+    </xacro:macro>
+</robot>

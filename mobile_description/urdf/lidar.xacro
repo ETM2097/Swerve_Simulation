@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="lidar">
+
+  <xacro:macro name="load_lidar" params="
+    prefix=''
+    use_gazebo:=false
+    frame_id:='laser_frame'
+    joint_xyz:='0.25653 0.0 0.085'
+    joint_rpy:='0.0 0.0 0.0'
+    gazebo_material_ambient:='0.1 0.1 0.1 1'
+    gazebo_material_diffuse:='0.1 0.1 0.1 1'
+    gazebo_material_specular:='0.1 0.1 0.1 1'
+    update_rate:=10
+    ray_count:=720
+    min_angle:='-3.14159'
+    max_angle:='3.14159'
+    min_range:='0.01'
+    max_range:='20.0'
+    range_resolution:='0.013'
+    topic_name:='scan'
+    always_on:=true
+    visualize:=false
+    ">
+
+    <link name="${prefix}${frame_id}">
+      <visual>
+        <material name="">
+          <color rgba="0.8 0.8 0.8 1" />
+        </material>
+        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.085"/>
+        <geometry>
+          <mesh filename="file://$(find mobile_description)/meshes/lidar.stl" scale="1.0 1.0 1.0"/>
+        </geometry>
+      </visual>
+      <collision>
+        <material name="">
+          <color rgba="0.8 0.8 0.8 1" />
+        </material>
+        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.085"/>
+        <geometry>
+          <mesh filename="file://$(find mobile_description)/meshes/lidar.stl" scale="1.0 1.0 1.0"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="-0.002472 0.0 -0.015632" rpy="0 0 0"/>
+        <mass value="0.346520"/>
+        <inertia
+            ixx="1.392218e-04" ixy="0.0" ixz="0.0"
+            iyy="1.454894e-04" iyz="0.0" izz="1.214527e-04"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}${frame_id}_joint" type="fixed">
+      <origin rpy="${joint_rpy}" xyz="${joint_xyz}"/>
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}${frame_id}"/>
+    </joint>
+
+    <xacro:if value="${use_gazebo}">
+      <gazebo reference="${prefix}${frame_id}">
+        <material>
+          <ambient>${gazebo_material_ambient}</ambient>
+          <diffuse>${gazebo_material_diffuse}</diffuse>
+          <specular>${gazebo_material_specular}</specular>
+        </material>
+        <sensor name="${prefix}lidar_sensor" type="gpu_lidar">
+          <topic>${topic_name}</topic>
+          <update_rate>${update_rate}</update_rate>
+          <always_on>${always_on}</always_on>
+          <visualize>${visualize}</visualize>
+          <ray>
+            <scan>
+              <horizontal>
+                <samples>${ray_count}</samples>
+                <resolution>1</resolution>
+                <min_angle>${min_angle}</min_angle>
+                <max_angle>${max_angle}</max_angle>
+              </horizontal>
+              <vertical>
+                <samples>1</samples>
+                <resolution>1</resolution>
+                <min_angle>0</min_angle>
+                <max_angle>0</max_angle>
+              </vertical>
+            </scan>
+            <range>
+              <min>${min_range}</min>
+              <max>${max_range}</max>
+              <resolution>${range_resolution}</resolution>
+            </range>
+          </ray>
+          <gz_frame_id>${prefix}${frame_id}</gz_frame_id>
+        </sensor>
+      </gazebo>
+    </xacro:if>
+
+  </xacro:macro>
+
+</robot>

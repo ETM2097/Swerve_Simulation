@@ -1,0 +1,88 @@
+# RTAB-Map 3D SLAM configuration for swerve_gazebo simulation
+
+rtabmap:
+  ros__parameters:
+    use_sim_time: true
+    frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    map_frame_id: "map"
+
+    subscribe_depth: false
+    subscribe_rgb: false
+    subscribe_rgbd: false
+    subscribe_scan: false
+    subscribe_scan_cloud: true
+    approx_sync: true
+    approx_sync_max_interval: 0.5
+    queue_size: 50
+
+    scan_topic: "/scan"
+    scan_cloud_topic: "/rslidar_points/points"
+
+    odom_sensor_sync: false
+    visual_odometry: false
+    icp_odometry: false
+
+    Rtabmap/DetectionRate: "1.0"
+    wait_for_transform: 0.5
+    Rtabmap/TimeThr: "0.0"
+    Rtabmap/MemoryThr: "0"
+
+    Reg/Strategy: "1"
+    Reg/Force3DoF: "true"
+
+    # ICP registration (LiDAR geometry — more reliable than Gazebo visual features)
+    Mem/ImageKept: "true"
+    Mem/BinDataKept: "true"
+
+    Icp/VoxelSize: "0.05"
+    Icp/MaxCorrespondenceDistance: "0.2"
+    Icp/PointToPlane: "true"
+    Icp/PointToPlaneMinComplexity: "0.02"
+    Icp/PointToPlaneLowComplexityStrategy: "1"
+    Icp/PointToPlaneGroundNormalsUp: "true"
+    Icp/PointToPlaneK: "20"
+    Icp/Iterations: "20"
+    Icp/Epsilon: "0.001"
+    Icp/MaxTranslation: "0.5"
+    Icp/CorrespondenceRatio: "0.4"
+
+    RGBD/NeighborLinkRefining: "true"
+    RGBD/ProximityBySpace: "true"
+    RGBD/ProximityMaxGraphDepth: "0"
+    RGBD/ProximityPathMaxNeighbors: "10"
+    RGBD/OptimizeFromGraphEnd: "false"
+    RGBD/OptimizeMaxError: "3.0"
+    RGBD/AngularUpdate: "0.1"
+    RGBD/LinearUpdate: "0.1"
+
+    # Re-publish cloud map after graph optimization (loop closure)
+    RGBD/OptimizeFromGraphEnd: "false"
+    Rtabmap/PublishLastSignature: "true"
+
+    Grid/Sensor: "0"
+    Grid/CellSize: "0.05"
+    Grid/RangeMin: "0.2"
+    Grid/RangeMax: "25.0"
+    Grid/ClusterRadius: "0.1"
+    Grid/MaxGroundAngle: "20.0"
+    Grid/MaxGroundHeight: "0.20"
+    Grid/MaxObstacleHeight: "2.0"
+    Grid/MinGroundHeight: "-0.30"
+    Grid/NormalsSegmentation: "true"
+    Grid/3D: "true"
+    Grid/RayTracing: "true"
+
+    Grid/FromDepth: "false"
+    cloud_decimation: 4
+    cloud_max_depth: 25.0
+    cloud_voxel_size: 0.05
+
+rtabmap_viz:
+  ros__parameters:
+    frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    subscribe_scan_cloud: true
+    subscribe_scan: false
+    scan_cloud_topic: "/rslidar_points/points"
+    approx_sync: true

@@ -1,0 +1,12 @@
+<library path="feetech_hardware">
+  <class
+    name="feetech_hardware/FeetechSystem"
+    type="feetech_hardware::FeetechSystem"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>
+      ros2_control hardware interface for 4 Feetech STS3250 steering servos.
+      Two serial buses (front + rear), 2 servos per bus.
+      STS protocol over half-duplex UART via Feetech USB controller.
+    </description>
+  </class>
+</library>

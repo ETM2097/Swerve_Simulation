@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!--
+     zed2_camera.xacro · Stereolabs ZED 2 (used IMU-only in TARS demo1)
+
+     Placed at the same mount position the D455 used to occupy
+     (xyz=0.40 ·0.07 0.2125 from base_link, identity rpy). Adjust the
+     defaults below if you physically mount the camera somewhere else.
+
+     Frames published by this xacro:
+       zed2_link          body (geometric centre of the camera)
+       zed2_imu_link      IMU origin (used by zed2_imu_node)
+       zed2_optical_frame optional, Z-forward optical convention
+                          (not used by demo1, kept for future RGB
+                          work via a CUDA-equipped host)
+
+     The IMU sits at the geometric centre of the ZED 2 housing
+     (Stereolabs datasheet: IMU is the central reference; sub-mm offsets
+     ignored). If you ever need true sub-cm accuracy, look up the exact
+     IMU origin offset for your specific ZED 2 / ZED 2i / Mini revision.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="M_PI" value="3.1415926535897931" />
+
+  <xacro:macro name="zed2_camera" params="
+      prefix:=''
+      parent:='base_link'
+      frame_id:='zed2_link'
+      xyz_offset:='0.40 -0.07 0.2125'
+      rpy_offset:='0 0 0'
+      mass:=0.166
+      width:=0.175
+      height:=0.030
+      depth:=0.033">
+
+    <!-- ZED 2 body dimensions (Stereolabs datasheet):
+         175 × 30 × 33 mm,  166 g  (ZED 2; ZED 2i is 166 g too) -->
+
+    <xacro:property name="ixx" value="${(mass/12.0) * (height*height + depth*depth)}" />
+    <xacro:property name="iyy" value="${(mass/12.0) * (width*width  + height*height)}" />
+    <xacro:property name="izz" value="${(mass/12.0) * (width*width  + depth*depth)}"  />
+
+    <!-- Camera body link -->
+    <link name="${prefix}${frame_id}">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${depth} ${width} ${height}"/>
+        </geometry>
+        <material name="zed2_dark_grey">
+          <color rgba="0.15 0.15 0.15 1"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${depth} ${width} ${height}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="${mass}" />
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia
+          ixx="${ixx}" ixy="0.0" ixz="0.0"
+          iyy="${iyy}" iyz="0.0"
+          izz="${izz}" />
+      </inertial>
+    </link>
+
+    <!-- Mount to parent -->
+    <joint name="${prefix}${frame_id}_joint" type="fixed">
+      <parent link="${prefix}${parent}"/>
+      <child  link="${prefix}${frame_id}"/>
+      <origin xyz="${xyz_offset}" rpy="${rpy_offset}"/>
+    </joint>
+
+    <!-- IMU frame: coincident with the camera body centre.
+         This is the frame that zed2_imu_node publishes /zed2/imu in. -->
+    <link name="${prefix}zed2_imu_link">
+      <inertial>
+        <mass value="0.001"/>
+        <inertia ixx="1e-9" ixy="0" ixz="0"
+                 iyy="1e-9" iyz="0" izz="1e-9"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}zed2_imu_joint" type="fixed">
+      <parent link="${prefix}${frame_id}"/>
+      <child  link="${prefix}zed2_imu_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Optical frame for any future RGB / depth use (Z forward, X right,
+         Y down). Not consumed by demo1 — included so the URDF is complete. -->
+    <link name="${prefix}zed2_optical_frame"/>
+    <joint name="${prefix}zed2_optical_joint" type="fixed">
+      <parent link="${prefix}${frame_id}"/>
+      <child  link="${prefix}zed2_optical_frame"/>
+      <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

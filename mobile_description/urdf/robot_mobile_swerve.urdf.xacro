@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="TARS_swerve">
+
+  <xacro:arg name="robot_name" default="TARS_swerve"/>
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="use_lidar" default="true"/>
+  <xacro:arg name="lidar_rear" default="false"/>
+  <xacro:arg name="use_airy" default="false"/>
+  <xacro:arg name="use_zed2" default="false"/>
+  <xacro:arg name="use_drill" default="false"/>
+
+  <!-- Swerve mobile base (hoverboard wheels + steering servos) -->
+  <xacro:include filename="$(find mobile_description)/urdf/mobile_swerve.xacro"/>
+  <xacro:load_mobile_swerve prefix="$(arg prefix)"/>
+
+  <!-- IMU (ESP32) -->
+  <xacro:include filename="$(find mobile_description)/urdf/imu.xacro"/>
+  <xacro:imu_sensor prefix="$(arg prefix)"/>
+
+  <!-- 2D LiDAR — RPLIDAR A1 -->
+  <!-- Default: front (x=+0.257), lidar_rear:=true: rear (x=-0.257) -->
+  <xacro:if value="$(arg use_lidar)">
+    <xacro:include filename="$(find mobile_description)/urdf/lidar.xacro"/>
+    <xacro:unless value="$(arg lidar_rear)">
+      <xacro:load_lidar prefix="$(arg prefix)"/>
+    </xacro:unless>
+    <xacro:if value="$(arg lidar_rear)">
+      <xacro:load_lidar prefix="$(arg prefix)" joint_xyz="-0.25653 0.0 0.085"/>
+    </xacro:if>
+  </xacro:if>
+
+  <!-- 3D LiDAR — RoboSense Airy (optional) -->
+  <xacro:if value="$(arg use_airy)">
+    <xacro:include filename="$(find mobile_description)/urdf/airy_lidar.xacro"/>
+    <xacro:load_airy_lidar prefix="$(arg prefix)"/>
+  </xacro:if>
+
+  <!-- ZED 2 (IMU-only on demo1, via zed-open-capture; no SDK, no CUDA) -->
+  <xacro:if value="$(arg use_zed2)">
+    <xacro:include filename="$(find mobile_description)/urdf/zed2_camera.xacro"/>
+    <xacro:zed2_camera prefix="$(arg prefix)"/>
+  </xacro:if>
+
+  <!-- Drill (optional) -->
+  <xacro:if value="$(arg use_drill)">
+    <xacro:include filename="$(find mobile_description)/urdf/drill.xacro"/>
+    <xacro:load_drill prefix="$(arg prefix)"/>
+  </xacro:if>
+
+</robot>

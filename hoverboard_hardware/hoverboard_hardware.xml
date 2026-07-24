@@ -1,0 +1,13 @@
+<library path="hoverboard_hardware">
+  <class
+    name="hoverboard_hardware/HoverboardSystem"
+    type="hoverboard_hardware::HoverboardSystem"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>
+      ros2_control hardware interface for 4-wheel differential drive robot
+      using two EFeru hoverboard-firmware-hack-FOC controllers (SPEED mode, USART2).
+      Board 0 (front): front_left + front_right wheels.
+      Board 1 (rear) : rear_left  + rear_right  wheels.
+    </description>
+  </class>
+</library>

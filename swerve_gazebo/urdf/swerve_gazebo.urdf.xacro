@@ -1,0 +1,145 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="tars_swerve_gazebo">
+
+    <xacro:include filename="$(find mobile_description)/urdf/mobile_swerve.xacro"/>
+    <xacro:load_mobile_swerve prefix=""/>
+
+    <xacro:include filename="$(find mobile_description)/urdf/airy_lidar.xacro"/>
+    <xacro:load_airy_lidar prefix=""/>
+
+    <gazebo reference="rslidar_frame">
+        <sensor name="airy_3d_lidar" type="gpu_lidar">
+            <topic>/rslidar_points</topic>
+            <update_rate>5</update_rate>
+            <always_on>true</always_on>
+            <visualize>false</visualize>
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>360</samples>
+                        <resolution>1</resolution>
+                        <min_angle>-3.14159</min_angle>
+                        <max_angle>3.14159</max_angle>
+                    </horizontal>
+                    <vertical>
+                        <samples>32</samples>
+                        <resolution>1</resolution>
+                        <min_angle>0.0</min_angle>
+                        <max_angle>1.5708</max_angle>
+                    </vertical>
+                </scan>
+                <range>
+                    <min>0.2</min>
+                    <max>25.0</max>
+                    <resolution>0.01</resolution>
+                </range>
+            </ray>
+            <gz_frame_id>rslidar_frame</gz_frame_id>
+        </sensor>
+    </gazebo>
+
+    <!-- IMU sensor -->
+    <xacro:include filename="$(find mobile_description)/urdf/imu.xacro"/>
+    <xacro:imu_sensor prefix="" update_rate="50.0" topic_name="/imu/data"/>
+
+    <!-- Depth camera -->
+    <xacro:include filename="$(find mobile_description)/urdf/depth_camera.xacro"/>
+    <xacro:depth_camera prefix="" parent="base_link"
+        xyz_offset="0.36 0.0 0.0" rpy_offset="0 0 0"
+        topic_name="camera" update_rate="5"/>
+
+    <!-- Wheel friction -->
+    <xacro:macro name="wheel_friction" params="link_name">
+        <gazebo reference="${link_name}">
+            <collision>
+                <surface>
+                    <friction>
+                        <ode>
+                            <mu>1.2</mu>
+                            <mu2>3.0</mu2>
+                            <fdir1>1 0 0</fdir1>
+                        </ode>
+                    </friction>
+                    <contact>
+                        <ode>
+                            <kp>1e6</kp>
+                            <kd>100</kd>
+                        </ode>
+                    </contact>
+                </surface>
+            </collision>
+        </gazebo>
+    </xacro:macro>
+
+    <xacro:wheel_friction link_name="front_left_wheel_link"/>
+    <xacro:wheel_friction link_name="front_right_wheel_link"/>
+    <xacro:wheel_friction link_name="rear_left_wheel_link"/>
+    <xacro:wheel_friction link_name="rear_right_wheel_link"/>
+
+    <!-- ros2_control Motores -->
+    <ros2_control name="GazeboChassis" type="system">
+        <hardware>
+            <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </hardware>
+
+        <joint name="front_left_wheel_joint">
+            <command_interface name="velocity"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="front_right_wheel_joint">
+            <command_interface name="velocity"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="rear_left_wheel_joint">
+            <command_interface name="velocity"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="rear_right_wheel_joint">
+            <command_interface name="velocity"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+    </ros2_control>
+
+    <!-- ros2_control Steering -->
+    <ros2_control name="GazeboSteering" type="system">
+        <hardware>
+            <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </hardware>
+
+        <joint name="front_left_steer_joint">
+            <command_interface name="position"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="front_right_steer_joint">
+            <command_interface name="position"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="rear_left_steer_joint">
+            <command_interface name="position"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="rear_right_steer_joint">
+            <command_interface name="position"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+    </ros2_control>
+
+    <!-- gz_ros2_control plugin (loads controller_manager)-->
+    <gazebo>
+        <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+            <parameters>$(find swerve_gazebo)/config/ros2_controllers.yaml</parameters>
+            <ros>
+                <remapping>/controller_manager/robot_description:=/robot_description</remapping>
+            </ros>
+        </plugin>
+    </gazebo>
+
+</robot>

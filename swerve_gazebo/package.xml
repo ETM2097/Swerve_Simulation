@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>swerve_gazebo</name>
+  <version>0.1.0</version>
+  <description>Gazebo Harmonic simulation for the TARS swerve robot with irregular terrain, 2D/3D LiDAR, and Nav2</description>
+  <maintainer email="etalmir@upv.edu.es">ETM2097</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- Robot description + drive controller -->
+  <exec_depend>mobile_description</exec_depend>
+  <exec_depend>ffw_swerve_drive_controller</exec_depend>
+
+  <!-- ros2_control (controllers loaded via `ros2 control` CLI in the launch) -->
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>ros2controlcli</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+
+  <!-- Gazebo -->
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>gz_ros2_control</exec_depend>
+
+  <!-- SLAM (RTAB-Map default, slam_toolbox fallback) + localization -->
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>rtabmap_slam</exec_depend>
+  <exec_depend>rtabmap_sync</exec_depend>
+  <exec_depend>rtabmap_viz</exec_depend>
+  <exec_depend>robot_localization</exec_depend>
+
+  <!-- Nav2 stack -->
+  <exec_depend>spatio_temporal_voxel_layer</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_mppi_controller</exec_depend>
+  <exec_depend>nav2_controller</exec_depend>
+  <exec_depend>nav2_planner</exec_depend>
+  <exec_depend>nav2_navfn_planner</exec_depend>
+  <exec_depend>nav2_behaviors</exec_depend>
+  <exec_depend>nav2_bt_navigator</exec_depend>
+  <exec_depend>nav2_waypoint_follower</exec_depend>
+  <exec_depend>nav2_velocity_smoother</exec_depend>
+  <exec_depend>nav2_costmap_2d</exec_depend>
+
+  <!-- Optional teleop (use_teleop:=true) -->
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
