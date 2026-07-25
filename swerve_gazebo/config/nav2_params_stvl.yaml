@@ -9,9 +9,9 @@ controller_server:
     use_sim_time: true
     odom_topic: /odometry/filtered
     controller_frequency: 10.0
-    min_x_velocity_threshold: 0.05
-    min_y_velocity_threshold: 0.05
-    min_theta_velocity_threshold: 0.05
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.001
+    min_theta_velocity_threshold: 0.001
     failure_tolerance: 0.25
     progress_checker_plugins: ["progress_checker"]
     goal_checker_plugins: ["goal_checker"]
@@ -86,11 +86,11 @@ controller_server:
       ObstaclesCritic:
         enabled: true
         cost_power: 1
-        repulsion_weight: 1.5
+        repulsion_weight: 0.5
         critical_weight: 20.0
         consider_footprint: true
         collision_cost: 100000.0
-        collision_margin_distance: 0.10
+        collision_margin_distance: 0.05
         near_goal_distance: 0.5
         inflation_radius: 0.55
         cost_scaling_factor: 3.0
@@ -176,7 +176,7 @@ local_costmap:
           clearing: true
           marking: true
           obstacle_range: 15.0
-          min_obstacle_height: -0.05
+          min_obstacle_height: 0.15
           max_obstacle_height: 2.0
           expected_update_rate: 0.0
           observation_persistence: 0.0
@@ -252,7 +252,7 @@ global_costmap:
           clearing: false
           marking: true
           obstacle_range: 20.0
-          min_obstacle_height: -0.30
+          min_obstacle_height: 0.15
           max_obstacle_height: 2.0
           expected_update_rate: 0.0
           observation_persistence: 0.0
@@ -433,7 +433,7 @@ velocity_smoother:
     max_velocity: [1.0, 1.0, 1.2]
     min_velocity: [-1.0, -1.0, -1.2]
     # Lower accel = less jerk when the controller corrects heading
-    max_accel: [1.0, 1.0, 1.2]
+    max_accel: [1.5, 1.5, 1.5]
     max_decel: [-1.2, -1.2, -1.5]
     odom_topic: /odometry/filtered
     odom_duration: 0.1

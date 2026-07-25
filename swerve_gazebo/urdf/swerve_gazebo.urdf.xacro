@@ -55,15 +55,15 @@
                 <surface>
                     <friction>
                         <ode>
-                            <mu>1.2</mu>
-                            <mu2>3.0</mu2>
+                            <mu>2.0</mu>
+                            <mu2>2.0</mu2>
                             <fdir1>1 0 0</fdir1>
                         </ode>
                     </friction>
                     <contact>
                         <ode>
-                            <kp>1e6</kp>
-                            <kd>100</kd>
+                            <kp>8e6</kp>
+                            <kd>30</kd>
                         </ode>
                     </contact>
                 </surface>
@@ -130,6 +130,17 @@
             <state_interface name="position"/>
             <state_interface name="velocity"/>
         </joint>
+  
+        <joint name="rocker_l_joint">
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+
+        <joint name="rocker_r_joint">
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+
     </ros2_control>
 
     <!-- gz_ros2_control plugin (loads controller_manager)-->
@@ -140,6 +151,16 @@
                 <remapping>/controller_manager/robot_description:=/robot_description</remapping>
             </ros>
         </plugin>
+    </gazebo>
+
+    <gazebo>
+        <!-- rocker differential (official leo_gz_plugins) -->
+        <plugin name="leo_gz::DifferentialSystem" filename="libleo_gz_differential_plugin.so">
+            <jointA>rocker_l_joint</jointA>
+            <jointB>rocker_r_joint</jointB>
+            <forceConstant>100.0</forceConstant>
+        </plugin>
+    
     </gazebo>
 
 </robot>

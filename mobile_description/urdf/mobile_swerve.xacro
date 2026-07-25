@@ -1,8 +1,7 @@
 <?xml version="1.0"?>
-
 <robot name="swerve_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-    <!-- Properties -->
+    <!-- ============= 1. Properties ============= -->
     <xacro:property name="base_mass"   value="18.0" />
     <xacro:property name="base_length" value="0.70" />
     <xacro:property name="base_width"  value="0.40" />
@@ -28,7 +27,7 @@
          ⇒ base_z = wheel_radius - wheel_offset_z -->
     <xacro:property name="base_z" value="${wheel_radius - wheel_offset_z}" />
 
-    <!-- Inertia macros -->
+    <!-- ============= 2. Inertia macros ============= -->
     <xacro:macro name="box_inertia" params="m x y z">
         <inertial>
             <mass value="${m}" />
@@ -47,10 +46,29 @@
         </inertial>
     </xacro:macro>
 
-    <!-- Swerve wheel module -->
-    <xacro:macro name="swerve_wheel" params="prefix x_reflect y_reflect">
+    <!-- ============= 3. Swerve wheel module ============= -->
+    <xacro:macro name="swerve_wheel" params="prefix x_reflect y_reflect is_left robot_prefix=''">
 
-        <!-- Steer link (servo housing, sits at wheel position on base_link) -->
+        <!-- Logica para adaptar la cinemática al parent link (rocker) -->
+        <xacro:if value="${is_left}">
+            <xacro:property name="parent_link" value="${robot_prefix}rocker_l_link"/>
+            <!-- Como el rocker izquierdo esta rotado en pi, invertimos el eje X y ajustamos la Y -->
+            <xacro:property name="joint_x" value="${-wheel_offset_x * x_reflect}"/>
+            <xacro:property name="joint_y" value="${0.28 - wheel_offset_y * y_reflect}"/>
+            <xacro:property name="joint_z" value="${wheel_offset_z + 0.05}"/>
+            <xacro:property name="joint_yaw" value="${pi}"/>
+        </xacro:if>
+
+        <xacro:unless value="${is_left}">
+            <xacro:property name="parent_link" value="${robot_prefix}rocker_r_link"/>
+            <!-- El rocker derecho no tiene rotacion, solo un offset en Y -->
+            <xacro:property name="joint_x" value="${wheel_offset_x * x_reflect}"/>
+            <xacro:property name="joint_y" value="${wheel_offset_y * y_reflect + 0.28}"/>
+            <xacro:property name="joint_z" value="${wheel_offset_z + 0.05}"/>
+            <xacro:property name="joint_yaw" value="0"/>
+        </xacro:unless>
+
+        <!-- Steer link (servo housing) -->
         <link name="${prefix}_steer_link">
             <visual>
                 <geometry>
@@ -68,22 +86,11 @@
             <xacro:box_inertia m="${steer_mass}" x="${steer_size}" y="${steer_size}" z="${steer_size}" />
         </link>
 
-        <!-- Steer joint: revolute around +Z (yaw), ±90°.
-             The URDF keeps the standard kinematic convention
-             (steer_link X forward, Y left, Z up, axis = +Z) so the
-             atan2 output of ffw_swerve_drive_controller maps directly
-             to a positive joint angle = CCW yaw from above, and the
-             child wheel_joint axis Y rolls the wheel consistently in
-             world frame on all four modules.
-             The physical servo orientation (Z down, mirrored left/right)
-             is absorbed by feetech_hardware via the per-joint
-             *_steer_sign parameter (set -1 on the mirrored side)
-             and *_steer_offset if the mechanical zero does not
-             coincide with the URDF joint zero. -->
+        <!-- Steer joint anclado al rocker correspondiente -->
         <joint name="${prefix}_steer_joint" type="revolute">
-            <parent link="base_link"/>
+            <parent link="${parent_link}"/>
             <child link="${prefix}_steer_link"/>
-            <origin xyz="${wheel_offset_x * x_reflect} ${wheel_offset_y * y_reflect} ${wheel_offset_z}" rpy="0 0 0"/>
+            <origin xyz="${joint_x} ${joint_y} ${joint_z}" rpy="0 0 ${joint_yaw}"/>
             <axis xyz="0 0 1"/>
             <limit lower="${-pi/2}" upper="${pi/2}" effort="5.0" velocity="6.0"/>
         </joint>
@@ -108,28 +115,31 @@
             <xacro:cylinder_inertia m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}" />
         </link>
 
-        <!-- Wheel joint: continuous rotation around Y -->
+        <!-- Wheel joint -->
         <joint name="${prefix}_wheel_joint" type="continuous">
             <parent link="${prefix}_steer_link"/>
             <child link="${prefix}_wheel_link"/>
             <origin xyz="0 0 0" rpy="0 0 0"/>
             <axis xyz="0 1 0"/>
+            <limit effort="8.0" velocity="10.0"/>
+            <dynamics friction="0.3125" damping="0.1"/>
         </joint>
 
     </xacro:macro>
 
-    <!-- Main macro -->
-    <xacro:macro name="load_mobile_swerve" params="prefix=''">
+    <!-- ============= 4. Main macro ============= -->
+    <xacro:macro name="load_mobile_swerve" params="prefix='' rockers_fixed:='false'">
 
-        <link name="base_footprint"/>
+        <!-- FOOTPRINT & BASE_LINK -->
+        <link name="${prefix}base_footprint"/>
 
-        <joint name="base_footprint_joint" type="fixed">
-            <parent link="base_footprint"/>
-            <child link="base_link"/>
+        <joint name="${prefix}base_footprint_joint" type="fixed">
+            <parent link="${prefix}base_footprint"/>
+            <child link="${prefix}base_link"/>
             <origin xyz="0 0 ${base_z}" rpy="0 0 0"/>
         </joint>
 
-        <link name="base_link">
+        <link name="${prefix}base_link">
             <visual>
                 <origin xyz="0 0 0" rpy="0 0 0"/>
                 <geometry>
@@ -148,10 +158,82 @@
             <xacro:box_inertia m="${base_mass}" x="${base_length}" y="${base_width}" z="${base_height}" />
         </link>
 
-        <xacro:swerve_wheel prefix="front_left"  x_reflect="1"  y_reflect="1"  />
-        <xacro:swerve_wheel prefix="front_right" x_reflect="1"  y_reflect="-1" />
-        <xacro:swerve_wheel prefix="rear_left"   x_reflect="-1" y_reflect="1"  />
-        <xacro:swerve_wheel prefix="rear_right"  x_reflect="-1" y_reflect="-1" />
+        <!-- ============================================== -->
+        <!-- ROCKER LINKS Y JOINTS (EXPLÍCITOS)             -->
+        <!-- ============================================== -->
+        <xacro:if value="${rockers_fixed}">
+            <xacro:property name="rockers_joint_type" value="fixed"/>
+        </xacro:if>
+        <xacro:unless value="${rockers_fixed}">
+            <xacro:property name="rockers_joint_type" value="revolute"/>
+        </xacro:unless>
+
+        <!-- ROCKER LEFT -->
+        <link name="${prefix}rocker_l_link">
+            <visual>
+                <geometry>
+                    <box size="0.5 0.05 0.05"/>
+                </geometry>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <material name="cyan">
+                    <color rgba="0 1.0 1.0 1.0"/>
+                </material>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.5 0.05 0.05"/>
+                </geometry>
+            </collision>
+            <xacro:box_inertia m="0.5" x="0.5" y="0.05" z="0.05"/>
+        </link>
+
+        <joint name="${prefix}rocker_l_joint" type="${rockers_joint_type}">
+            <origin xyz="0 0.28 -0.05" rpy="0 0 ${pi}"/>
+            <parent link="${prefix}base_link"/>
+            <child link="${prefix}rocker_l_link"/>
+            <axis xyz="0 1 0"/>
+            <limit effort="100.0" lower="-0.24" upper="0.24" velocity="100.0"/>
+            <dynamics friction="1.0" damping="0.1"/>
+        </joint>
+
+        <!-- ROCKER RIGHT -->
+        <link name="${prefix}rocker_r_link">
+            <visual>
+                <geometry>
+                    <box size="0.5 0.05 0.05"/>
+                </geometry>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <material name="cyan">
+                    <color rgba="0 1.0 1.0 1.0"/>
+                </material>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.5 0.05 0.05"/>
+                </geometry>
+            </collision>
+            <xacro:box_inertia m="0.5" x="0.5" y="0.05" z="0.05"/>
+        </link>
+
+        <joint name="${prefix}rocker_r_joint" type="${rockers_joint_type}">
+            <origin xyz="0 -0.28 -0.05" rpy="0 0 0"/>
+            <parent link="${prefix}base_link"/>
+            <child link="${prefix}rocker_r_link"/>
+            <axis xyz="0 1 0"/>
+            <limit effort="100.0" lower="-0.24" upper="0.24" velocity="100.0"/>
+            <dynamics friction="1.0" damping="0.1"/> 
+            <mimic joint="${prefix}rocker_l_joint"/>
+        </joint>
+        <!-- ============================================== -->
+
+
+        <!-- Instanciamos las 4 ruedas pasándole la variable is_left -->
+        <xacro:swerve_wheel prefix="${prefix}front_left"  x_reflect="1"  y_reflect="1"  is_left="true"  robot_prefix="${prefix}"/>
+        <xacro:swerve_wheel prefix="${prefix}front_right" x_reflect="1"  y_reflect="-1" is_left="false" robot_prefix="${prefix}"/>
+        <xacro:swerve_wheel prefix="${prefix}rear_left"   x_reflect="-1" y_reflect="1"  is_left="true"  robot_prefix="${prefix}"/>
+        <xacro:swerve_wheel prefix="${prefix}rear_right"  x_reflect="-1" y_reflect="-1" is_left="false" robot_prefix="${prefix}"/>
 
     </xacro:macro>
 

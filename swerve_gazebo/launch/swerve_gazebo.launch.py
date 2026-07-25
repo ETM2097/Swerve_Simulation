@@ -69,7 +69,7 @@ def generate_launch_description():
         'nav2_params_stvl.yaml' if has_stvl else 'nav2_params.yaml'
     )
 
-    default_world_file = os.path.join(pkg_share_path, 'worlds', 'warehouse.sdf')
+    default_world_file = os.path.join(pkg_share_path, 'worlds', 'mars2020.sdf')
 
     # ── Arguments ──
     rviz_arg = DeclareLaunchArgument(
@@ -121,7 +121,7 @@ def generate_launch_description():
         description='Initial robot Y position in world frame')
 
     spawn_z_arg = DeclareLaunchArgument(
-        'spawn_z', default_value='0.16',
+        'spawn_z', default_value='1.16',
         description='Initial robot Z position in world frame')
 
     spawn_yaw_arg = DeclareLaunchArgument(
