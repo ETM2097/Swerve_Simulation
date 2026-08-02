@@ -8,6 +8,10 @@ odometry, elevation mapping with traversability estimation and autonomous
 navigation with Nav2. It also contains the hardware interfaces to deploy the
 same stack on the real rover.
 
+## Demo
+
+[![Swerve rover simulation](https://img.youtube.com/vi/poUEzoNu3Vw/maxresdefault.jpg)](https://youtu.be/poUEzoNu3Vw)
+
 ## Packages
 
 | Package | Description |
