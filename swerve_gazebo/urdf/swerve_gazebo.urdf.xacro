@@ -10,7 +10,7 @@
     <gazebo reference="rslidar_frame">
         <sensor name="airy_3d_lidar" type="gpu_lidar">
             <topic>/rslidar_points</topic>
-            <update_rate>5</update_rate>
+            <update_rate>10</update_rate>
             <always_on>true</always_on>
             <visualize>false</visualize>
             <ray>
@@ -22,7 +22,7 @@
                         <max_angle>3.14159</max_angle>
                     </horizontal>
                     <vertical>
-                        <samples>32</samples>
+                        <samples>96</samples>
                         <resolution>1</resolution>
                         <min_angle>0.0</min_angle>
                         <max_angle>1.5708</max_angle>
@@ -30,9 +30,14 @@
                 </scan>
                 <range>
                     <min>0.2</min>
-                    <max>25.0</max>
+                    <max>60.0</max>
                     <resolution>0.01</resolution>
                 </range>
+                <noise>
+                    <type>gaussian</type>
+                    <mean>0.0</mean>
+                    <stddev>0.01</stddev>
+                </noise>
             </ray>
             <gz_frame_id>rslidar_frame</gz_frame_id>
         </sensor>
@@ -41,12 +46,17 @@
     <!-- IMU sensor -->
     <xacro:include filename="$(find mobile_description)/urdf/imu.xacro"/>
     <xacro:imu_sensor prefix="" update_rate="50.0" topic_name="/imu/data"/>
+    <xacro:include filename="$(find mobile_description)/urdf/zed2_camera.xacro"/>
 
-    <!-- Depth camera -->
-    <xacro:include filename="$(find mobile_description)/urdf/depth_camera.xacro"/>
-    <xacro:depth_camera prefix="" parent="base_link"
-        xyz_offset="0.36 0.0 0.0" rpy_offset="0 0 0"
-        topic_name="camera" update_rate="5"/>
+    <xacro:zed2_camera prefix="" name="zed2_front" parent="base_link"
+        xyz_offset="0.38 0.0 0.10" rpy_offset="0 0 0"
+        topic_name="zed2_front" update_rate="8"
+        image_width="1280" image_height="720"/>
+
+    <xacro:zed2_camera prefix="" name="zed2_rear" parent="base_link"
+        xyz_offset="-0.38 0.0 0.10" rpy_offset="0 0 3.14159"
+        topic_name="zed2_rear" update_rate="5"/>
+
 
     <!-- Wheel friction -->
     <xacro:macro name="wheel_friction" params="link_name">
@@ -55,8 +65,8 @@
                 <surface>
                     <friction>
                         <ode>
-                            <mu>2.0</mu>
-                            <mu2>2.0</mu2>
+                            <mu>0.7</mu>
+                            <mu2>0.7</mu2>
                             <fdir1>1 0 0</fdir1>
                         </ode>
                     </friction>
@@ -160,7 +170,20 @@
             <jointB>rocker_r_joint</jointB>
             <forceConstant>100.0</forceConstant>
         </plugin>
-    
+
+    </gazebo>
+
+    <!-- Ground-truth pose of the model, for drift evaluation and regression
+         tests. Publishes gz.msgs.Odometry on /model/<name>/odometry; bridge it
+         with nav_msgs/Odometry when needed. Simulation-only. -->
+    <gazebo>
+        <plugin filename="gz-sim-odometry-publisher-system"
+                name="gz::sim::systems::OdometryPublisher">
+            <odom_frame>world</odom_frame>
+            <robot_base_frame>base_footprint_gt</robot_base_frame>
+            <dimensions>3</dimensions>
+            <odom_publish_frequency>50</odom_publish_frequency>
+        </plugin>
     </gazebo>
 
 </robot>

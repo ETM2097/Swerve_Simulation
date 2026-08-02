@@ -233,10 +233,76 @@ Visualization Manager:
         Durability Policy: Volatile
         History Policy: Keep Last
         Reliability Policy: Best Effort
-        Value: /rslidar_points
+        Value: /rslidar_points/points
       Use Fixed Frame: true
       Use rainbow: true
       Value: true
+    - Alpha: 1
+      Class: grid_map_rviz_plugin/GridMap
+      Color Layer: elevation
+      Color Transformer: ColorLayer
+      Enabled: true
+      Height Layer: elevation
+      Height Transformer: GridMapLayer
+      History Length: 1
+      Invert Rainbow: false
+      Max Intensity: 1
+      Min Intensity: 0
+      Name: Elevation Map (global)
+      Show Grid Lines: false
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /elevation_map_global
+      Use Rainbow: true
+      Value: true
+    - Alpha: 1
+      Class: grid_map_rviz_plugin/GridMap
+      Color Layer: elevation
+      Color Transformer: ColorLayer
+      Enabled: true
+      Height Layer: elevation
+      Height Transformer: GridMapLayer
+      History Length: 1
+      Invert Rainbow: false
+      Max Intensity: 1
+      Min Intensity: 0
+      Name: Elevation Map
+      Show Grid Lines: false
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /elevation_map
+      Use Rainbow: true
+      Value: true
+    - Alpha: 1
+      Class: grid_map_rviz_plugin/GridMap
+      Color Layer: variance
+      Color Transformer: ColorLayer
+      Enabled: false
+      Height Layer: elevation
+      Height Transformer: GridMapLayer
+      History Length: 1
+      Invert Rainbow: true
+      Max Intensity: 0.04
+      Min Intensity: 0
+      Name: Elevation Uncertainty
+      Show Grid Lines: false
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /elevation_map
+      Use Rainbow: true
+      Value: false
     - Alpha: 0.699999988079071
       Binary representation: false
       Binary threshold: 100

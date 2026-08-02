@@ -28,9 +28,17 @@
   <exec_depend>leo_gz_plugins</exec_depend>
   <exec_depend>leo_gz_worlds</exec_depend>
 
+  <!-- ERC marsyard terrains (marsyard2020.launch.py) -->
+  <exec_depend>leo_erc_gazebo_worlds</exec_depend>
+
   <!-- SLAM (RTAB-Map default, slam_toolbox fallback) + localization -->
   <exec_depend>slam_toolbox</exec_depend>
   <exec_depend>rtabmap_slam</exec_depend>
+  <exec_depend>rtabmap_odom</exec_depend>
+
+  <!-- Cloud sanitising, elevation mapping and traversability -->
+  <exec_depend>swerve_terrain</exec_depend>
+  <exec_depend>mola_lidar_odometry</exec_depend>
   <exec_depend>rtabmap_sync</exec_depend>
   <exec_depend>rtabmap_viz</exec_depend>
   <exec_depend>robot_localization</exec_depend>

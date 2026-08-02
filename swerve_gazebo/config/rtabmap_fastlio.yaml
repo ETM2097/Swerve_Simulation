@@ -30,7 +30,9 @@ rtabmap:
 
     # ICP-only registration (no visual features)
     Reg/Strategy: "1"
-    Reg/Force3DoF: "true"
+    # 6DoF: FAST-LIO2 odometry is fully 3D; forcing 3DoF here would flatten
+    # loop-closure corrections on non-flat terrain.
+    Reg/Force3DoF: "false"
 
     Mem/ImageKept: "true"
     Mem/BinDataKept: "true"

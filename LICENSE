@@ -211,6 +211,12 @@ carry their own licenses and copyright notices as listed below.
   swerve_gazebo                 Apache-2.0
                                 Copyright 2025-2026 ETM2097 <etalmir@upv.edu.es>
                                 See swerve_gazebo/LICENSE
+                                Exception: swerve_gazebo/config/mola_edges.yaml
+                                is GPL-3.0, see COMPONENT FILES below.
+
+  swerve_terrain                Apache-2.0
+                                Copyright 2026 ETM2097 <etalmir@upv.edu.es>
+                                See swerve_terrain/LICENSE
 
   feetech_hardware              Apache-2.0
                                 Copyright 2025-2026 ETM2097 <etalmir@upv.edu.es>
@@ -231,5 +237,32 @@ carry their own licenses and copyright notices as listed below.
                                 ffw_swerve_drive_controller/LICENSE and
                                 ffw_swerve_drive_controller/NOTICE
 
+  leo_erc_gazebo_worlds         MIT
+                                Copyright (c) 2021 Kell Ideas Ltd.
+                                Original author: Błażej Sowa <blazej@fictionlab.pl>
+                                Third-party component (Leo Rover ERC worlds,
+                                ported to ROS 2 / Gazebo Sim); see
+                                leo_erc_gazebo_worlds/LICENSE and
+                                leo_erc_gazebo_worlds/NOTICE
+
 Each package directory contains the full text of its applicable license. In case
 of conflict, the license file inside a package governs that package.
+
+================================================================================
+COMPONENT FILES
+================================================================================
+
+Single files that do not follow the license of the package containing them.
+
+  swerve_gazebo/config/mola_edges.yaml            GPL-3.0-or-later
+      A modified copy of a configuration file distributed with
+      mola_lidar_odometry (https://github.com/MOLAorg/), licensed under the GNU
+      General Public License v3.0. It is parameter data read at runtime by the
+      separate mola_lidar_odometry process; no MOLA source is compiled into or
+      linked with this repository.
+
+swerve_terrain implements the elevation mapping method of P. Fankhauser,
+M. Bloesch and M. Hutter, "Probabilistic Terrain Mapping for Mobile Robots with
+Uncertain Localization", IEEE RA-L 3(4), 2018. It is an independent
+implementation of the published method and not a port of ANYbotics'
+elevation_mapping package: no third-party source is reproduced in it.

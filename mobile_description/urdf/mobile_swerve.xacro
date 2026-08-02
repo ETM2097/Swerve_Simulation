@@ -8,10 +8,10 @@
     <xacro:property name="base_height" value="0.15" />
 
     <xacro:property name="wheel_mass"   value="4.0" />
-    <xacro:property name="wheel_radius" value="0.0825" />
-    <xacro:property name="wheel_width"  value="0.05" />
+    <xacro:property name="wheel_radius" value="0.1225" />
+    <xacro:property name="wheel_width"  value="0.08" />
 
-    <xacro:property name="wheel_offset_x" value="0.265" />
+    <xacro:property name="wheel_offset_x" value="0.225" />
     <xacro:property name="wheel_offset_y" value="0.36" />
     <!-- Vertical drop from base_link origin to wheel/steer_link center.
          -0.19 places the chassis 19 cm above the wheel hub. -->
@@ -92,7 +92,7 @@
             <child link="${prefix}_steer_link"/>
             <origin xyz="${joint_x} ${joint_y} ${joint_z}" rpy="0 0 ${joint_yaw}"/>
             <axis xyz="0 0 1"/>
-            <limit lower="${-pi/2}" upper="${pi/2}" effort="5.0" velocity="6.0"/>
+            <limit lower="${-pi/2}" upper="${pi/2}" effort="12.0" velocity="6.0"/>
         </joint>
 
         <!-- Wheel link -->
@@ -121,7 +121,7 @@
             <child link="${prefix}_wheel_link"/>
             <origin xyz="0 0 0" rpy="0 0 0"/>
             <axis xyz="0 1 0"/>
-            <limit effort="8.0" velocity="10.0"/>
+            <limit effort="15.0" velocity="10.0"/>
             <dynamics friction="0.3125" damping="0.1"/>
         </joint>
 
@@ -185,7 +185,7 @@
                     <box size="0.5 0.05 0.05"/>
                 </geometry>
             </collision>
-            <xacro:box_inertia m="0.5" x="0.5" y="0.05" z="0.05"/>
+            <xacro:box_inertia m="2.5" x="0.5" y="0.05" z="0.05"/>
         </link>
 
         <joint name="${prefix}rocker_l_joint" type="${rockers_joint_type}">
@@ -193,8 +193,8 @@
             <parent link="${prefix}base_link"/>
             <child link="${prefix}rocker_l_link"/>
             <axis xyz="0 1 0"/>
-            <limit effort="100.0" lower="-0.24" upper="0.24" velocity="100.0"/>
-            <dynamics friction="1.0" damping="0.1"/>
+            <limit effort="100.0" lower="-0.5" upper="0.5" velocity="6.0"/>
+            <dynamics friction="0.05" damping="1.5"/>
         </joint>
 
         <!-- ROCKER RIGHT -->
@@ -214,7 +214,7 @@
                     <box size="0.5 0.05 0.05"/>
                 </geometry>
             </collision>
-            <xacro:box_inertia m="0.5" x="0.5" y="0.05" z="0.05"/>
+            <xacro:box_inertia m="2.5" x="0.5" y="0.05" z="0.05"/>
         </link>
 
         <joint name="${prefix}rocker_r_joint" type="${rockers_joint_type}">
@@ -222,9 +222,14 @@
             <parent link="${prefix}base_link"/>
             <child link="${prefix}rocker_r_link"/>
             <axis xyz="0 1 0"/>
-            <limit effort="100.0" lower="-0.24" upper="0.24" velocity="100.0"/>
-            <dynamics friction="1.0" damping="0.1"/> 
-            <mimic joint="${prefix}rocker_l_joint"/>
+            <limit effort="100.0" lower="-0.5" upper="0.5" velocity="6.0"/>
+            <dynamics friction="0.05" damping="1.5"/>
+            <!-- No <mimic> here: the rocker differential is enforced by the
+                 leo_gz::DifferentialSystem plugin (swerve_gazebo.urdf.xacro).
+                 A mimic tag would be a second, competing mechanism, and gz's
+                 default DART engine does not support mimic constraints anyway
+                 ("the chosen physics engine does not support mimic
+                 constraints, so no constraint will be created"). -->
         </joint>
         <!-- ============================================== -->
 

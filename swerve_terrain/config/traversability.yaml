@@ -1,0 +1,14 @@
+/**:
+  ros__parameters:
+    use_sim_time: true
+    slope_window: 0.24
+
+    step_window: 0.20
+    lethal_slope_deg: 28.0
+    lethal_step: 0.12
+    lethal_roughness: 0.06
+    soft_knee: 0.6
+    min_neighbors: 6
+    hazard_cost_min: 200.0
+
+    min_finite_ratio: 0.05

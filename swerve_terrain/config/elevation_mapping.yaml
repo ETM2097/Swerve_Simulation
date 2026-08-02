@@ -1,0 +1,78 @@
+elevation_mapping:
+  ros__parameters:
+    use_sim_time: true
+
+    # Built in odom, not map: odom is smooth and drifts, map jumps on loop
+    # closure, and the map under the robot's wheels must not jump.
+    map_frame: odom
+    robot_frame: base_footprint
+
+    # 12 x 12 m at 8 cm.
+    length_x: 12.0
+    length_y: 12.0
+    resolution: 0.08
+
+    min_variance: 0.0004
+    max_variance: 0.04
+    mahalanobis_threshold: 2.5
+    multi_height_noise: 0.0009
+    pose_variance: 0.0001 
+    scanning_duration: 0.2
+
+    move_rate: 10.0
+    publish_rate: 5.0
+
+    terrain_z:
+      enabled: true
+      min_cell_age: 5.0
+      radius: 0.45
+      min_cells: 12
+      extra_variance: 0.0025
+      publish_rate: 5.0
+      wheel_radius: 0.1225
+      wheel_frames:
+        - front_left_wheel_link
+        - front_right_wheel_link
+        - rear_left_wheel_link
+        - rear_right_wheel_link
+
+    global_map:
+      enabled: true
+      length_x: 60.0
+      length_y: 60.0
+      resolution: 0.10
+      publish_rate: 0.5
+      position_x: 14.0
+      position_y: -2.0
+      border_margin_cells: 3
+      settle_delay: 10.0
+      anchor_variance: 0.0016
+
+    sources: ["lidar", "zed_front", "zed_rear"]
+
+    source:
+      lidar:
+        topic: /rslidar_points/points_clean
+        model: laser
+        min_range: 1.0
+        max_range: 25.0
+        decimation: 1
+        lateral_factor: 0.006
+
+      zed_front:
+        topic: /zed2_front/depth_image
+        info_topic: /zed2_front/camera_info
+        model: depth
+        min_range: 0.35
+        max_range: 8.0
+        decimation: 8
+        lateral_factor: 0.0155
+
+      zed_rear:
+        topic: /zed2_rear/depth_image
+        info_topic: /zed2_rear/camera_info
+        model: depth
+        min_range: 0.35
+        max_range: 8.0
+        decimation: 8
+        lateral_factor: 0.0155

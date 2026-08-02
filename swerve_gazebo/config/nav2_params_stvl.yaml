@@ -7,7 +7,7 @@
 controller_server:
   ros__parameters:
     use_sim_time: true
-    odom_topic: /odometry/filtered
+    odom_topic: /odom
     controller_frequency: 10.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.001
@@ -19,14 +19,15 @@ controller_server:
 
     progress_checker:
       plugin: "nav2_controller::SimpleProgressChecker"
-      required_movement_radius: 0.4
-      movement_time_allowance: 12.0
+      # Reduced because climbing rocks takes a lot of time
+      required_movement_radius: 0.25
+      movement_time_allowance: 25.0
 
     goal_checker:
       stateful: true
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.15
-      yaw_goal_tolerance: 0.20
+      xy_goal_tolerance: 0.25
+      yaw_goal_tolerance: 0.30
 
     FollowPath:
       # MPPI (holonomic/Omni)
@@ -34,13 +35,19 @@ controller_server:
       time_steps: 56
       model_dt: 0.1
       batch_size: 2000
-      vx_std: 0.2
-      vy_std: 0.2
-      wz_std: 0.3
-      vx_max: 0.6
-      vx_min: -0.4
-      vy_max: 0.4
-      wz_max: 1.0
+      vx_std: 0.15
+      vy_std: 0.10
+      wz_std: 0.25
+      vx_max: 0.45
+      vx_min: -0.25
+      # Sideways limited, as the wheels forbids the LiDAR to see the terrain at the near sides of the rover.
+      vy_max: 0.15
+      wz_max: 0.8
+      # Acceleration limits
+      ax_max: 0.8
+      ax_min: -0.8
+      ay_max: 0.5
+      az_max: 1.2
       iteration_count: 1
       prune_distance: 1.5
       transform_tolerance: 0.5
@@ -56,7 +63,7 @@ controller_server:
         min_turning_r: 0.0
       critics: [
         "ConstraintCritic",
-        "ObstaclesCritic",
+        "CostCritic",
         "GoalCritic",
         "GoalAngleCritic",
         "PathAlignCritic",
@@ -83,17 +90,15 @@ controller_server:
         cost_power: 1
         cost_weight: 5.0
         threshold_to_consider: 0.5
-      ObstaclesCritic:
+      CostCritic:
         enabled: true
         cost_power: 1
-        repulsion_weight: 0.5
-        critical_weight: 20.0
+        cost_weight: 3.81
+        critical_cost: 300.0
         consider_footprint: true
-        collision_cost: 100000.0
-        collision_margin_distance: 0.05
+        collision_cost: 1000000.0
         near_goal_distance: 0.5
-        inflation_radius: 0.55
-        cost_scaling_factor: 3.0
+        trajectory_point_step: 2
       PathAlignCritic:
         enabled: true
         cost_power: 1
@@ -148,62 +153,20 @@ local_costmap:
       robot_base_frame: base_footprint
       transform_tolerance: 0.5
       rolling_window: true
-      width: 6
-      height: 6
+      width: 8
+      height: 8
       resolution: 0.05
-      footprint: "[[-0.38, -0.33], [-0.38, 0.33], [0.38, 0.33], [0.38, -0.33]]"
-      plugins: ["stvl_layer", "obstacle_layer", "inflation_layer"]
 
-      stvl_layer:
-        plugin: "spatio_temporal_voxel_layer/SpatioTemporalVoxelLayer"
+      footprint: "[[-0.38, -0.41], [-0.38, 0.41], [0.38, 0.41], [0.38, -0.41]]"
+      plugins: ["traversability_layer", "inflation_layer"]
+      traversability_layer:
+        plugin: "swerve_terrain::TraversabilityLayer"
         enabled: true
-        voxel_decay: 10.0
-        decay_model: 0
-        voxel_size: 0.05
-        track_unknown_space: true
-        unknown_threshold: 15
-        update_footprint_enabled: true
-        combination_method: 1
-        publish_voxel_map: false
-        origin_z: -0.30
-        transform_tolerance: 0.2
-        max_obstacle_height: 2.0
-        mark_threshold: 0
-        observation_sources: local_grid_obstacles
-        local_grid_obstacles:
-          topic: /local_grid_obstacle
-          data_type: "PointCloud2"
-          clearing: true
-          marking: true
-          obstacle_range: 15.0
-          min_obstacle_height: 0.15
-          max_obstacle_height: 2.0
-          expected_update_rate: 0.0
-          observation_persistence: 0.0
-          inf_is_valid: false
-          clear_after_reading: false
-          filter: "voxel"
-          voxel_min_points: 2
-
-      obstacle_layer:
-        plugin: "nav2_costmap_2d::ObstacleLayer"
-        enabled: false
-        observation_sources: scan
-        scan:
-          topic: /scan
-          max_obstacle_height: 2.0
-          clearing: true
-          marking: true
-          data_type: "LaserScan"
-          raytrace_max_range: 12.0
-          raytrace_min_range: 0.12
-          obstacle_max_range: 5.0
-          obstacle_min_range: 0.12
+        grid_topic: /traversability_costmap
 
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.56
+        inflation_radius: 0.58
 
       always_send_full_costmap: true
 
@@ -215,71 +178,31 @@ global_costmap:
   global_costmap:
     ros__parameters:
       use_sim_time: true
-      update_frequency: 2.0
-      publish_frequency: 2.0
+      update_frequency: 1.0
+      publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_footprint
       transform_tolerance: 0.5
-      footprint: "[[-0.38, -0.33], [-0.38, 0.33], [0.38, 0.33], [0.38, -0.33]]"
-      resolution: 0.05
+      footprint: "[[-0.38, -0.41], [-0.38, 0.41], [0.38, 0.41], [0.38, -0.41]]"
+      rolling_window: false
+      width: 60
+      height: 60
+      resolution: 0.10
+      origin_x: -16.0
+      origin_y: -32.0
       track_unknown_space: true
-      plugins: ["static_layer", "stvl_layer", "obstacle_layer", "inflation_layer"]
+      plugins: ["traversability_layer", "inflation_layer"]
 
-      # Static layer subscribes to the map from SLAM toolbox
-      static_layer:
-        plugin: "nav2_costmap_2d::StaticLayer"
-        map_subscribe_transient_local: true
-
-      stvl_layer:
-        plugin: "spatio_temporal_voxel_layer/SpatioTemporalVoxelLayer"
+      traversability_layer:
+        plugin: "swerve_terrain::TraversabilityLayer"
         enabled: true
-        voxel_decay: 15.0
-        decay_model: 0
-        voxel_size: 0.05
-        track_unknown_space: true
-        unknown_threshold: 15
-        update_footprint_enabled: true
-        combination_method: 1
-        publish_voxel_map: false
-        origin_z: -0.30
-        transform_tolerance: 0.2
-        max_obstacle_height: 2.0
-        mark_threshold: 0
-        observation_sources: cloud_obstacles
-        cloud_obstacles:
-          topic: /cloud_obstacles
-          data_type: "PointCloud2"
-          clearing: false
-          marking: true
-          obstacle_range: 20.0
-          min_obstacle_height: 0.15
-          max_obstacle_height: 2.0
-          expected_update_rate: 0.0
-          observation_persistence: 0.0
-          inf_is_valid: false
-          clear_after_reading: false
-          filter: "voxel"
-          voxel_min_points: 2
-
-      obstacle_layer:
-        plugin: "nav2_costmap_2d::ObstacleLayer"
-        enabled: false
-        observation_sources: scan
-        scan:
-          topic: /scan
-          max_obstacle_height: 2.0
-          clearing: true
-          marking: true
-          data_type: "LaserScan"
-          raytrace_max_range: 12.0
-          raytrace_min_range: 0.12
-          obstacle_max_range: 5.0
-          obstacle_min_range: 0.12
+        grid_topic: /traversability_costmap_global
+        free_max_occ: 0
 
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.56
+        cost_scaling_factor: 10.0
+        inflation_radius: 0.58
 
       always_send_full_costmap: true
 
@@ -378,9 +301,9 @@ behavior_server:
     robot_base_frame: base_footprint
     transform_tolerance: 0.5
     simulate_ahead_time: 2.0
-    max_rotational_vel: 1.0
+    max_rotational_vel: 0.8
     min_rotational_vel: 0.3
-    rotational_acc_lim: 1.5
+    rotational_acc_lim: 1.2
 
 
 # =============================================================================
@@ -391,7 +314,7 @@ bt_navigator:
     use_sim_time: true
     global_frame: map
     robot_base_frame: base_footprint
-    odom_topic: /odometry/filtered
+    odom_topic: /odom
     bt_loop_duration: 10
     default_server_timeout: 20
     wait_for_service_timeout: 1000
@@ -427,15 +350,14 @@ waypoint_follower:
 velocity_smoother:
   ros__parameters:
     use_sim_time: true
-    smoothing_frequency: 20.0                   # match controller rate
+    smoothing_frequency: 20.0
     scale_velocities: false
     feedback: "OPEN_LOOP"
-    max_velocity: [1.0, 1.0, 1.2]
-    min_velocity: [-1.0, -1.0, -1.2]
-    # Lower accel = less jerk when the controller corrects heading
-    max_accel: [1.5, 1.5, 1.5]
-    max_decel: [-1.2, -1.2, -1.5]
-    odom_topic: /odometry/filtered
+    max_velocity: [0.45, 0.15, 0.8]
+    min_velocity: [-0.25, -0.15, -0.8]
+    max_accel: [0.8, 0.5, 1.2]
+    max_decel: [-1.0, -0.6, -1.5]
+    odom_topic: /odom
     odom_duration: 0.1
-    deadband_velocity: [0.02, 0.02, 0.02]       # tighter deadband → smoother crawl
+    deadband_velocity: [0.02, 0.02, 0.02]
     velocity_timeout: 1.0

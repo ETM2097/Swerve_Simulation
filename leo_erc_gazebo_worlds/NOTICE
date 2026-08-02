@@ -1,0 +1,31 @@
+leo_erc_gazebo_worlds
+Copyright (c) 2021 Kell Ideas Ltd.
+
+This product includes software developed by Fictionlab / Kell Ideas Ltd. for
+the Leo Rover (ERC edition) desktop packages:
+
+    https://github.com/LeoRover/leo_erc_desktop
+
+Original author: Błażej Sowa <blazej@fictionlab.pl>
+
+Licensed under the MIT License; see LICENSE in this directory. The terrain
+models, landmark textures and world layouts are the upstream ERC marsyard
+2020 / 2021 / 2022 assets, redistributed unmodified except as noted below.
+
+Modifications made in this repository (ROS 2 Jazzy / Gazebo Sim Harmonic port):
+
+  - Worlds are now SDF 1.9 and are generated from .world.xacro sources by
+    xacro at build time (CMakeLists.txt) instead of being shipped as .world.
+  - Gazebo Sim system plugins (Physics, Sensors, Imu, Contact, UserCommands,
+    SceneBroadcaster) declared explicitly in worlds/sdf/gz_setup.sdf.xacro;
+    Gazebo Classic loaded them implicitly.
+  - Physics engine changed from ode with the cone friction model to dart, and
+    the shared <scene> replaces Classic's <sky><clouds>, unsupported in
+    Gazebo Sim.
+  - <attenuation> removed from the directional sun light: it has no effect on
+    directional lights in Gazebo Sim.
+  - Ogre material scripts (Gazebo/Wood and the erc_landmark scripts) replaced
+    by inline SDF <material> blocks and by model:// texture URIs, since Gazebo
+    Sim cannot read the Ogre scripts under media/materials/scripts/. The
+    landmark textures are installed a second time under
+    models/erc_landmark/materials/textures/ so those URIs resolve.

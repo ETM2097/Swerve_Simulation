@@ -29,7 +29,10 @@ rtabmap:
     Rtabmap/MemoryThr: "0"
 
     Reg/Strategy: "1"
-    Reg/Force3DoF: "true"
+    # 6DoF: this profile also runs on worlds with relief (irregular_terrain);
+    # forcing 3DoF flattens every loop-closure/proximity transform onto the
+    # z=0 plane and corrupts the 3D map wherever the ground is not flat.
+    Reg/Force3DoF: "false"
 
     # ICP registration (LiDAR geometry — more reliable than Gazebo visual features)
     Mem/ImageKept: "true"
@@ -56,8 +59,6 @@ rtabmap:
     RGBD/AngularUpdate: "0.1"
     RGBD/LinearUpdate: "0.1"
 
-    # Re-publish cloud map after graph optimization (loop closure)
-    RGBD/OptimizeFromGraphEnd: "false"
     Rtabmap/PublishLastSignature: "true"
 
     Grid/Sensor: "0"

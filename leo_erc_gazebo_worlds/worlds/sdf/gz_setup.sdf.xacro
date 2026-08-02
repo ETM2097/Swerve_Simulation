@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!--
+  Physics, system plugins and scene settings shared by every marsyard world.
+
+  These worlds were written for Gazebo Classic. Gazebo Sim needs its systems
+  declared explicitly: without the Sensors and Imu systems the 3D LiDAR and the
+  IMU produce no data at all, and without Physics nothing moves.
+-->
+<sdf version="1.9" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="gz_setup">
+
+    <!-- Classic used ode with <friction_model>cone_model</friction_model> for
+         skid steering. Gazebo Sim defaults to dart, which ignores that tag.
+         These values match swerve_gazebo/worlds/irregular_terrain.sdf. -->
+    <physics name="default_physics" type="dart">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <!-- Classic's <sky><clouds> is not supported; a flat martian background
+         stands in for it. -->
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.75 0.55 0.40 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+      <origin_visual>false</origin_visual>
+    </scene>
+
+  </xacro:macro>
+</sdf>

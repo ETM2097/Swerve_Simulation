@@ -6,8 +6,7 @@ rtabmap:
     frame_id: "base_footprint"
     odom_frame_id: "odom"
     map_frame_id: "map"
-
-    subscribe_depth: false
+    subscribe_depth: true
     subscribe_rgb: false
     subscribe_rgbd: false
     subscribe_scan: false
@@ -17,15 +16,13 @@ rtabmap:
     queue_size: 50
 
     scan_topic: "/scan"
-    scan_cloud_topic: "/rslidar_points/points"
+    scan_cloud_topic: "/rslidar_points/points_clean"
 
     odom_sensor_sync: false
     visual_odometry: false
     icp_odometry: false
 
-    # Process every scan - Mars sparse features need every frame we can get
-    # LiDAR is 5 Hz, match it so no scans are dropped
-    Rtabmap/DetectionRate: "5.0"
+    Rtabmap/DetectionRate: "7.0"
     wait_for_transform: 0.5
     Rtabmap/TimeThr: "0.0"
     Rtabmap/MemoryThr: "0"
@@ -34,44 +31,53 @@ rtabmap:
     # 6DoF registration: Mars rocks cause pitch/roll that 3DoF cannot model
     Reg/Force3DoF: "false"
 
+    # --- Landmarks ---
+    # Uses ArUco markers to provide absolute yaw and position.
+    RGBD/MarkerDetection: "true"
+    Marker/CornerRefinementMethod: "1"
+    Marker/Dictionary: "7"
+    Marker/Length: "0.15"
+    Marker/MaxDepthError: "0.02"
+    Marker/MinRange: "0.3"
+    Marker/MaxRange: "3.0"
+    Marker/VarianceLinear: "0.05"
+
+    # We just want the marker to provide absolute yaw and position, not orientation.
+    Marker/VarianceOrientationIgnored: "true"
+    Marker/VarianceAngular: "0.5"
+
     Mem/ImageKept: "true"
     Mem/BinDataKept: "true"
 
+    RGBD/LoopClosureReextractFeatures: "true"
+
     # --- ICP tuned for SPARSE, REPETITIVE geometry ---
-    # Moderate voxel: too coarse swallows small rocks, too fine == noise
     Icp/VoxelSize: "0.06"
-    # Larger search radius: sparse points mean correspondences live further away
     Icp/MaxCorrespondenceDistance: "0.5"
     Icp/PointToPlane: "true"
-    # More tolerant plane complexity check — uneven terrain rarely hits 0.02
     Icp/PointToPlaneMinComplexity: "0.01"
-    # When plane fit fails (e.g. amid rocks), fall back to point-to-point
     Icp/PointToPlaneLowComplexityStrategy: "1"
-    # Gravity-aligned normals help disambiguate ground vs rock
     Icp/PointToPlaneGroundNormalsUp: "true"
     Icp/PointToPlaneK: "20"
-    # More iterations: sparse data converges slower
     Icp/Iterations: "40"
     Icp/Epsilon: "0.0005"
-    # Allow larger per-scan motion before rejecting
     Icp/MaxTranslation: "1.0"
     Icp/MaxRotation: "0.8"
-    # Lower ratio: partial overlap is the norm on open terrain
     Icp/CorrespondenceRatio: "0.2"
-    # Outlier rejection before ICP (helps on repetitive rock patterns)
     Icp/OutlierRatio: "0.85"
-    # Libpointmatcher-style robust kernel (requires rtabmap built w/ libpointmatcher)
-    # Icp/Strategy: "1"    # 0=PCL, 1=libpointmatcher — uncomment if available
+    Optimizer/GravitySigma: "0.0"
 
     # --- Graph / node creation ---
-    RGBD/NeighborLinkRefining: "true"
-    RGBD/ProximityBySpace: "true"
-    # Search further for loop closures — Mars loops tend to be wide
+    # OFF, deliberately. This takes the odometry link between consecutive
+    # nodes and recomputes it by ICP on the lidar clouds, carding the EKF
+    RGBD/NeighborLinkRefining: "false"
+    RGBD/ProximityBySpace: "false"
+    # Search further for loop closures
     RGBD/ProximityMaxGraphDepth: "50"
     RGBD/ProximityPathMaxNeighbors: "20"
     RGBD/ProximityPathFilteringRadius: "2.0"
     RGBD/OptimizeFromGraphEnd: "false"
-    # Be lenient on optimization error — feature-poor terrain gives noisy links
+    # Permissive on optimization error
     RGBD/OptimizeMaxError: "5.0"
     # Create nodes more often so sparse terrain still has map coverage
     RGBD/AngularUpdate: "0.05"
@@ -80,18 +86,16 @@ rtabmap:
     Rtabmap/PublishLastSignature: "true"
 
     # --- Grid / occupancy ---
-    # PROBLEM on Mars terrain: slopes + "permissive ground" params cause
-    # the ground-segmentation step to re-classify rocks as ground and drop
-    # them from the obstacle grid. Keep cells small and ground thresholds
-    # *tight* — we'd rather false-positive a rock than miss it entirely.
     Grid/Sensor: "0"
     Grid/CellSize: "0.06"
     Grid/RangeMin: "0.3"
     Grid/RangeMax: "30.0"
+    Grid/FootprintLength: "1.0"
+    Grid/FootprintWidth: "1.0"
+    Grid/FootprintHeight: "1.2"
     Grid/ClusterRadius: "0.1"
-    # Tighter ground angle so slope+rock-normals don't blend together
     Grid/MaxGroundAngle: "25.0"
-    # Tight: anything taller than 12 cm above local ground = obstacle
+    # Anything taller than 12 cm above local ground = obstacle
     Grid/MaxGroundHeight: "0.12"
     Grid/MaxObstacleHeight: "2.0"
     Grid/MinGroundHeight: "-0.30"
@@ -100,8 +104,6 @@ rtabmap:
     Grid/FlatObstacleDetected: "true"
     Grid/3D: "true"
     Grid/RayTracing: "true"
-    # Lighter denoise — with 0.06 voxel, requiring 3 neighbours in 0.10 m
-    # was erasing isolated rock returns.
     Grid/NoiseFilteringRadius: "0.08"
     Grid/NoiseFilteringMinNeighbors: "2"
 
@@ -116,5 +118,5 @@ rtabmap_viz:
     odom_frame_id: "odom"
     subscribe_scan_cloud: true
     subscribe_scan: false
-    scan_cloud_topic: "/rslidar_points/points"
+    scan_cloud_topic: "/rslidar_points/points_clean"
     approx_sync: true

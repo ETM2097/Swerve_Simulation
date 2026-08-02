@@ -26,9 +26,9 @@ swerve_drive_controller:
       - rear_left_wheel_joint
       - rear_right_wheel_joint
 
-    # Geometry
-    wheel_radius: 0.0825
-    module_x_offsets: [ 0.265,  0.265, -0.265, -0.265]
+    # Geometry -- must match mobile_description/urdf/mobile_swerve.xacro
+    wheel_radius: 0.1225
+    module_x_offsets: [ 0.225,  0.225, -0.225, -0.225]
     module_y_offsets: [ 0.36,  -0.36,   0.36,  -0.36 ]
     module_angle_offsets: [0.0, 0.0, 0.0, 0.0]
 
@@ -58,8 +58,9 @@ swerve_drive_controller:
     enable_odom_tf: false
     velocity_rolling_window_size: 3
 
-    pose_covariance_diagonal:  [0.001, 0.001, 1e6, 1e6, 1e6, 0.01]
-    twist_covariance_diagonal: [0.001, 0.001, 1e6, 1e6, 1e6, 0.01]
+    # Honest covariance for loose ground.S
+    pose_covariance_diagonal:  [0.05, 0.05, 1e6, 1e6, 1e6, 0.05]
+    twist_covariance_diagonal: [0.05, 0.05, 1e6, 1e6, 1e6, 0.05]
 
     # Speed limiters
     enabled_speed_limits: true

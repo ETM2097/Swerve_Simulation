@@ -14,7 +14,7 @@ ffw_swerve_drive_controller:
   ros__parameters:
     steering_joint_names: ["steering_front_left_joint", "steering_front_right_joint", "steering_rear_joint"]
     wheel_joint_names: ["wheel_front_left_joint", "wheel_front_right_joint", "wheel_rear_joint"]
-    wheel_radius: 0.05 # [m]
+    wheel_radius: 0.1225 # [m]
 
     module_x_offsets: [ 0.2054,  0.2054, -0.2135]
     module_y_offsets: [ 0.2135, -0.2135,  0.0]
@@ -51,20 +51,20 @@ ffw_swerve_drive_controller:
     linear:
       x:
         has_velocity_limits    : true
-        max_velocity           : 0.50  # m/s
+        max_velocity           : 1.50  # m/s
         min_velocity           : -1.0 # m/s
         has_acceleration_limits: true
-        max_acceleration       : 0.4  # m/s^2
+        max_acceleration       : 1.4  # m/s^2
         min_acceleration       : -1.0 # m/s^2
         has_jerk_limits        : true
         max_jerk               : 1.0  # m/s^3
         min_jerk               : -5.0  # m/s^3
       y:
         has_velocity_limits    : true
-        max_velocity           : 0.50  # m/s
+        max_velocity           : 1.50  # m/s
         min_velocity           : -1.0 # m/s
         has_acceleration_limits: true
-        max_acceleration       : 0.4  # m/s^2
+        max_acceleration       : 1.4  # m/s^2
         min_acceleration       : -1.0 # m/s^2
         has_jerk_limits        : true
         max_jerk               : 1.0  # m/s^3

@@ -1,0 +1,5 @@
+<library path="traversability_layer">
+  <class type="swerve_terrain::TraversabilityLayer" base_class_type="nav2_costmap_2d::Layer">
+    <description>Coste graduado de terreno desde /traversability_costmap</description>
+  </class>
+</library>

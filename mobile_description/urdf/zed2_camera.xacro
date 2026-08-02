@@ -1,46 +1,50 @@
 <?xml version="1.0"?>
 <!--
-     zed2_camera.xacro · Stereolabs ZED 2 (used IMU-only in TARS demo1)
+     zed2_camera.xacro · Stereolabs ZED 2
 
-     Placed at the same mount position the D455 used to occupy
-     (xyz=0.40 ·0.07 0.2125 from base_link, identity rpy). Adjust the
-     defaults below if you physically mount the camera somewhere else.
+     Every frame name derives from the `name` parameter so the macro can be
+     instantiated more than once (front + rear) without colliding. The previous
+     version hard-coded zed2_imu_link / zed2_optical_frame, which limited it to
+     a single instance.
 
-     Frames published by this xacro:
-       zed2_link          body (geometric centre of the camera)
-       zed2_imu_link      IMU origin (used by zed2_imu_node)
-       zed2_optical_frame optional, Z-forward optical convention
-                          (not used by demo1, kept for future RGB
-                          work via a CUDA-equipped host)
+     Frames published per instance <name>:
+       <name>_link           body (geometric centre of the camera)
+       <name>_imu_link       IMU origin
+       <name>_optical_frame  Z-forward optical convention; the Gazebo sensor
+                             reports in this frame
 
-     The IMU sits at the geometric centre of the ZED 2 housing
-     (Stereolabs datasheet: IMU is the central reference; sub-mm offsets
-     ignored). If you ever need true sub-cm accuracy, look up the exact
-     IMU origin offset for your specific ZED 2 / ZED 2i / Mini revision.
+     Datasheet values used below: 110 deg x 70 deg FOV, depth 0.3-20 m,
+     175 x 30 x 33 mm, 166 g.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:property name="M_PI" value="3.1415926535897931" />
 
   <xacro:macro name="zed2_camera" params="
       prefix:=''
+      name:='zed2'
       parent:='base_link'
-      frame_id:='zed2_link'
-      xyz_offset:='0.40 -0.07 0.2125'
-      rpy_offset:='0 0 0'
+      xyz_offset:='0.38 0 0.10'
+      rpy_offset:='0 0.2618 0'
+      topic_name:=''
+      use_gazebo:='true'
+      update_rate:=5
+      image_width:=640
+      image_height:=360
+      hfov:=1.9199
+      clip_near:=0.3
+      clip_far:=20.0
+      noise_stddev:=0.008
       mass:=0.166
       width:=0.175
       height:=0.030
       depth:=0.033">
 
-    <!-- ZED 2 body dimensions (Stereolabs datasheet):
-         175 × 30 × 33 mm,  166 g  (ZED 2; ZED 2i is 166 g too) -->
-
     <xacro:property name="ixx" value="${(mass/12.0) * (height*height + depth*depth)}" />
     <xacro:property name="iyy" value="${(mass/12.0) * (width*width  + height*height)}" />
     <xacro:property name="izz" value="${(mass/12.0) * (width*width  + depth*depth)}"  />
+    <xacro:property name="gz_topic" value="${topic_name if topic_name else name}" />
 
-    <!-- Camera body link -->
-    <link name="${prefix}${frame_id}">
+    <link name="${prefix}${name}_link">
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
@@ -59,44 +63,68 @@
       <inertial>
         <mass value="${mass}" />
         <origin xyz="0 0 0" rpy="0 0 0"/>
-        <inertia
-          ixx="${ixx}" ixy="0.0" ixz="0.0"
-          iyy="${iyy}" iyz="0.0"
-          izz="${izz}" />
+        <inertia ixx="${ixx}" ixy="0.0" ixz="0.0"
+                 iyy="${iyy}" iyz="0.0" izz="${izz}" />
       </inertial>
     </link>
 
-    <!-- Mount to parent -->
-    <joint name="${prefix}${frame_id}_joint" type="fixed">
+    <joint name="${prefix}${name}_joint" type="fixed">
       <parent link="${prefix}${parent}"/>
-      <child  link="${prefix}${frame_id}"/>
+      <child  link="${prefix}${name}_link"/>
       <origin xyz="${xyz_offset}" rpy="${rpy_offset}"/>
     </joint>
-
-    <!-- IMU frame: coincident with the camera body centre.
-         This is the frame that zed2_imu_node publishes /zed2/imu in. -->
-    <link name="${prefix}zed2_imu_link">
+    <link name="${prefix}${name}_imu_link">
       <inertial>
         <mass value="0.001"/>
-        <inertia ixx="1e-9" ixy="0" ixz="0"
-                 iyy="1e-9" iyz="0" izz="1e-9"/>
+        <inertia ixx="1e-9" ixy="0" ixz="0" iyy="1e-9" iyz="0" izz="1e-9"/>
       </inertial>
     </link>
-
-    <joint name="${prefix}zed2_imu_joint" type="fixed">
-      <parent link="${prefix}${frame_id}"/>
-      <child  link="${prefix}zed2_imu_link"/>
+    <joint name="${prefix}${name}_imu_joint" type="fixed">
+      <parent link="${prefix}${name}_link"/>
+      <child  link="${prefix}${name}_imu_link"/>
       <origin xyz="0 0 0" rpy="0 0 0"/>
     </joint>
-
-    <!-- Optical frame for any future RGB / depth use (Z forward, X right,
-         Y down). Not consumed by demo1 — included so the URDF is complete. -->
-    <link name="${prefix}zed2_optical_frame"/>
-    <joint name="${prefix}zed2_optical_joint" type="fixed">
-      <parent link="${prefix}${frame_id}"/>
-      <child  link="${prefix}zed2_optical_frame"/>
+    <link name="${prefix}${name}_optical_frame"/>
+    <joint name="${prefix}${name}_optical_joint" type="fixed">
+      <parent link="${prefix}${name}_link"/>
+      <child  link="${prefix}${name}_optical_frame"/>
       <origin xyz="0 0 0" rpy="${-M_PI/2} 0 ${-M_PI/2}"/>
     </joint>
+
+    <xacro:if value="${use_gazebo}">
+      <gazebo reference="${prefix}${name}_link">
+        <sensor name="${prefix}${name}_rgbd" type="rgbd_camera">
+          <camera>
+            <horizontal_fov>${hfov}</horizontal_fov>
+            <image>
+              <width>${image_width}</width>
+              <height>${image_height}</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip>
+              <near>${clip_near}</near>
+              <far>${clip_far}</far>
+            </clip>
+            <depth_camera>
+              <clip>
+                <near>${clip_near}</near>
+                <far>${clip_far}</far>
+              </clip>
+            </depth_camera>
+            <noise>
+              <type>gaussian</type>
+              <mean>0.0</mean>
+              <stddev>${noise_stddev}</stddev>
+            </noise>
+          </camera>
+          <always_on>true</always_on>
+          <update_rate>${update_rate}</update_rate>
+          <visualize>false</visualize>
+          <topic>${gz_topic}</topic>
+          <gz_frame_id>${prefix}${name}_optical_frame</gz_frame_id>
+        </sensor>
+      </gazebo>
+    </xacro:if>
 
   </xacro:macro>
 </robot>

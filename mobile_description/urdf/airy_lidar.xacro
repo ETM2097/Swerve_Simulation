@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- ====================================================================
      airy_lidar.xacro — RoboSense Airy 3D LiDAR mount for TARS
-     Hemispherical LiDAR (360x90 FOV), mounted with -20 deg pitch
-     to cover ground from ~0.5m to ~15m ahead.
+     Hemispherical LiDAR (360x90 FOV), mounted INVERTED on a centre mast.
+     The 90 deg cone then sweeps from the horizon down to nadir over a full
+     360 deg of azimuth, so terrain is observed all around the rover instead
+     of in a narrow forward arc.
      ==================================================================== -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="airy_lidar">
 
@@ -10,10 +12,9 @@
     prefix=''
     parent:='base_link'
     frame_id:='rslidar_frame'
-    xyz_offset:='0.32 0.0 0.20'
-    rpy_offset:='0 0.3491 0'
+    xyz_offset:='0.0 0.0 0.75'
+    rpy_offset:='3.14159 0 0'
     ">
-    <!-- rpy_offset pitch = -20 deg = -0.3491 rad (tilts FOV toward ground) -->
 
     <!-- Airy physical dimensions: 60mm diameter x 63mm height -->
     <xacro:property name="airy_radius" value="0.030" />

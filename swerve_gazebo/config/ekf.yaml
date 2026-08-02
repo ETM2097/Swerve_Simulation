@@ -1,10 +1,17 @@
 # EKF config for swerve_gazebo simulation
-# Fuses swerve wheel odometry + Gazebo IMU
+
+# Order of authority:
+#
+#   MOLA-LO                   absolute x/y/yaw, differential z
+#   wheel odometry            vx/vy
+#   IMU                       roll/pitch + rates
+#   motion constraints        body vz + ZUPT        It assets that the wheels are on the ground
+#   elevation map feedback    absolute z            Takes from the terrain map as absolute z
 
 ekf_filter_node:
   ros__parameters:
     use_sim_time: true
-    frequency: 100.0
+    frequency: 50.0
     sensor_timeout: 0.2
     two_d_mode: false
     print_diagnostics: false
@@ -17,16 +24,72 @@ ekf_filter_node:
     base_link_frame: base_footprint
     world_frame: odom
 
-    # Swerve wheel odometry
+    # Swerve wheel odometry: velocities only.
     odom0: /odom
-    odom0_config: [true,  true,  false,
+    odom0_config: [false, false, false,
                    false, false, false,
                    true,  true,  false,
-                   false, false, true,
+                   false, false, false,
                    false, false, false]
     odom0_differential: false
     odom0_relative: false
-    odom0_queue_size: 5
+    odom0_queue_size: 10
+
+    # MOLA lidar-inertial odometry
+    #
+    # x/y/yaw ABSOLUTE, z/roll/pitch OFF:
+    #  - z NOT here because it is not reliable for being absolute
+    #    we take it as differential
+    #  - roll/pitch OFF: we take from the IMU
+    odom1: /lidar_odometry/pose
+    odom1_config: [true,  true,  false,
+                   false, false, true,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    odom1_differential: false
+    odom1_relative: false
+    odom1_queue_size: 10
+    odom1_pose_rejection_threshold: 3.0
+
+    # The SAME MOLA topic again, z only, differential, to avoid the z drift of the lidar-inertial odometry.
+    odom3: /lidar_odometry/pose
+    odom3_config: [false, false, true,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    odom3_differential: true
+    odom3_relative: false
+    odom3_queue_size: 10
+
+    # Terrain-relative height (swerve_terrain/elevation_mapping). The only
+    # absolute z input: the wheels rest always on ground the rover itself mapped
+    # earlier, so any disagreement is the z drift accumulated since.
+    odom2: /odom_terrain
+    odom2_config: [false, false, true,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    odom2_differential: false
+    odom2_relative: false
+    odom2_queue_size: 5
+
+    # Motion constraints (swerve_terrain/motion_constraints): body-frame vz = 0
+    # while driving (rotated by the IMU attitude, so on a slope it asserts
+    # vz = v*sin(pitch), not zero), and a full ZUPT when the wheels are
+    # stopped. vx/vy/vyaw carry 1e6 variance while moving -- the covariance is
+    # the runtime switch -- and only bite during ZUPT.
+    twist0: /motion_constraints
+    twist0_config: [false, false, false,
+                    false, false, false,
+                    true,  true,  true,
+                    false, false, true,
+                    false, false, false]
+    twist0_differential: false
+    twist0_relative: false
+    twist0_queue_size: 10
 
     imu0: /imu/data
     imu0_config: [false, false, false,
